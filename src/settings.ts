@@ -1,6 +1,6 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
-import { clearCachedTikzSvgs } from "@tikzjax-cjk/core";
-import type TikzjaxCjkPlugin from "./main";
+import { clearCachedTikzSvgs, restartTikzEngine } from "@tikzjax/core";
+import type TikzjaxPlugin from "./main";
 
 export interface TikzjaxPluginSettings {
 	invertColorsInDarkMode: boolean;
@@ -11,9 +11,9 @@ export const DEFAULT_SETTINGS: TikzjaxPluginSettings = {
 };
 
 export class TikzjaxSettingTab extends PluginSettingTab {
-	plugin: TikzjaxCjkPlugin;
+	plugin: TikzjaxPlugin;
 
-	constructor(app: App, plugin: TikzjaxCjkPlugin) {
+	constructor(app: App, plugin: TikzjaxPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -23,9 +23,9 @@ export class TikzjaxSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName("Invert dark colors in dark mode")
+			.setName("Adapt diagram colors in dark mode")
 			.setDesc(
-				"Invert dark colors in diagrams (e.g. axes, arrows) when in dark mode, so that they remain clearly visible."
+				"Automatically adapt default black ink and white fills to follow your active Obsidian theme without recompiling."
 			)
 			.addToggle((toggle) =>
 				toggle
@@ -37,9 +37,23 @@ export class TikzjaxSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("Clear cached SVGs")
+			.setName("Restart TeX engine")
 			.setDesc(
-				"SVGs rendered with TikZJax are cached in IndexedDB so diagrams do not have to be re-compiled every time you open a note. Use this to clear the cache and force re-rendering."
+				"Terminate and respawn the background WebAssembly TeX worker immediately."
+			)
+			.addButton((button) =>
+				button
+					.setButtonText("Restart")
+					.onClick(() => {
+						restartTikzEngine();
+						new Notice("TikZJax: TeX engine restarted.", 2500);
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Clear cached SVGs & preamble snapshots")
+			.setDesc(
+				"Compiled SVGs and precompiled LaTeX preamble snapshots are cached in IndexedDB for instant rendering. Clear them to force a fresh compile."
 			)
 			.addButton((button) =>
 				button
@@ -48,11 +62,11 @@ export class TikzjaxSettingTab extends PluginSettingTab {
 					.onClick(async () => {
 						try {
 							await clearCachedTikzSvgs();
-							new Notice("TikZJax CJK: Successfully cleared cached SVGs.", 3000);
+							new Notice("TikZJax: Cleared cached SVGs and preamble snapshots.", 3000);
 						} catch (err) {
 							console.error(err);
 							new Notice(
-								"TikZJax CJK: Failed to clear cache — " +
+								"TikZJax: Failed to clear cache — " +
 									(err instanceof Error ? err.message : String(err)),
 								3000
 							);

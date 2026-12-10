@@ -2,15 +2,16 @@ import { Notice, Plugin, WorkspaceWindow } from "obsidian";
 import {
 	loadTikzJaxInDocument,
 	renderTikzBlock,
+	restartTikzEngine,
 	unloadTikzJaxFromDocument,
-} from "@tikzjax-cjk/core";
+} from "@tikzjax/core";
 import {
 	DEFAULT_SETTINGS,
 	TikzjaxPluginSettings,
 	TikzjaxSettingTab,
 } from "./settings";
 
-export default class TikzjaxCjkPlugin extends Plugin {
+export default class TikzjaxPlugin extends Plugin {
 	settings: TikzjaxPluginSettings = DEFAULT_SETTINGS;
 
 	async onload() {
@@ -20,10 +21,19 @@ export default class TikzjaxCjkPlugin extends Plugin {
 		this.app.workspace.onLayoutReady(() => {
 			this.loadTikZJaxAllWindows();
 			this.registerEvent(
-				this.app.workspace.on("window-open", (_win, window) => {
-					loadTikzJaxInDocument(window.document);
+				this.app.workspace.on("window-open", (_win, win) => {
+					loadTikzJaxInDocument(win.document);
 				})
 			);
+		});
+
+		this.addCommand({
+			id: "restart-tex-engine",
+			name: "Restart TeX engine",
+			callback: () => {
+				restartTikzEngine();
+				new Notice("TikZJax: Restarted TeX WebAssembly worker.");
+			},
 		});
 
 		this.addSyntaxHighlighting();
@@ -32,6 +42,7 @@ export default class TikzjaxCjkPlugin extends Plugin {
 
 	onunload() {
 		this.unloadTikZJaxAllWindows();
+		restartTikzEngine();
 		this.removeSyntaxHighlighting();
 	}
 

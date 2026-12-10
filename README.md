@@ -1,64 +1,60 @@
 <img width="275" align="right" src="./imgs/screenshot.png">
 
-# Obsidian TikZJax CJK (`obsidian-tikzjax-cjk`)
+# Obsidian TikZJax (`obsidian-tikzjax`)
 
-An Obsidian plugin that renders LaTeX and **TikZ** diagrams locally in your notes — **with out-of-the-box CJK (Chinese / Japanese / Korean) text compatibility** and **one-click HD PNG export**.
+Render LaTeX and **TikZ** diagrams locally inside Obsidian — powered by a second-generation WebAssembly e-TeX Worker with **native CJK (Chinese / Japanese / Korean) layout**, **44 bundled LaTeX packages**, **persistent preamble snapshots**, and **one-click 3x HD PNG export**.
 
-## Why This Repository Exists
-
-This project builds upon the original [TikZJax](https://github.com/kisonecat/tikzjax) engine (by [@kisonecat](https://github.com/kisonecat) and [@drgrice1's fork](https://github.com/drgrice1/tikzjax/tree/ww-modifications)) and [obsidian-tikzjax](https://github.com/artisticat1/obsidian-tikzjax) (by [@artisticat1](https://github.com/artisticat1)).
-
-Although TikZJax plugins already exist across several note-taking platforms, **almost none of them support Chinese / CJK characters**: native TikZJax bundles a stripped-down Web2C LaTeX + Computer Modern font environment, so putting Chinese labels inside `tikzpicture` nodes either fails compilation or silently drops every CJK glyph.
-
-**`obsidian-tikzjax-cjk` solves this directly without requiring a local TeX Live installation:**
-- **Out-of-the-box CJK & Mixed-Script Layout**: Automatically measures mixed Chinese/ASCII character widths, reserves exact bounding boxes via `\makebox` during WebAssembly TeX layout, and restores crisp native CJK glyphs in the rendered SVG.
-- **One-Click Copy as HD PNG**: Hover over any rendered diagram and click the top-left button to copy a 3x high-DPI PNG to your clipboard — with used Computer Modern math `@font-face` rules inlined and dark/light theme colors accurately resolved so neither math symbols nor Chinese text ever go missing.
-- **Dark Mode Adaptation & IndexedDB Caching**: Automatically adapts black/white strokes for dark themes and caches compiled SVGs locally for instant note opening.
-
-> Cross-platform siblings: [`logseq-tikzjax-cjk`](https://github.com/EchoJustus/logseq-tikzjax-cjk) · [`remnote-tikzjax-cjk`](https://github.com/EchoJustus/remnote-tikzjax-cjk)
+> Cross-platform siblings: [`logseq-tikzjax`](https://github.com/EchoJustus/logseq-tikzjax) · [`remnote-tikzjax`](https://github.com/EchoJustus/remnote-tikzjax) · [`clogem-plugin.tikz`](https://github.com/Cloyez/clogem-press-plugins/tree/main/tikz)
 
 ---
 
-## Supported LaTeX Packages
+## Key Features
 
-The following packages are available via `\usepackage{}` inside `tikz` blocks (`\documentclass{standalone}` is used automatically):
-- `chemfig`, `tikz-cd`, `circuitikz`, `pgfplots`, `tikz-3dplot`
-- `array`, `amsmath`, `amstext`, `amsfonts`, `amssymb`
+- **Fine-Grained Native CJK & Unicode Layout**:
+  - Uses LaTeX `\DeclareUnicodeCharacter` + `\ifincsname` engine support instead of source-modifying regexes — **Chinese TikZ node IDs** (e.g. `\node (输入) {输入}; \draw (输入) -- (输出);`) work out of the box!
+  - Character-level `1em` TeX boxes with breakable glue and CJK punctuation kinsoku rules support **automatic Chinese line wrapping** inside `text width=...` nodes and `\parbox`, while keeping native Computer Modern glyphs for 250 accented Latin/math symbols.
+- **One-Click Copy as 3x HD PNG**:
+  - Hover over any rendered diagram and click the top-left button to copy a crisp 3x high-DPI PNG to your clipboard, with referenced WOFF2 Computer Modern math `@font-face` rules and active dark/light theme colors frozen inline.
+- **Fast WebAssembly Worker & Preamble Snapshots**:
+  - Non-asyncify WebAssembly build (~35% faster cold compiles) with IndexedDB-persisted `\begin{document}` snapshots so subsequent diagrams sharing packages compile in milliseconds.
+  - Per-diagram timeout isolation and actionable error cards pointing to the exact offending line number.
+- **44 Bundled Packages & 2 MB WOFF2 Fonts**:
+  - Includes `forest`, `siunitx`, `mathtools`, `xparse`/`expl3`, `circuitikz`, `pgfplots`, `pgfplotstable`, `chemfig`, `tikz-cd`, `tikz-3dplot`, `tikz-feynhand`, `mathrsfs`, `amsmath`, `amssymb`, 84 TikZ libraries, and 16 PGFPlots libraries.
+- **Zero-Recompile Theme Adaptation & `%!tikz` Directives**:
+  - Seamless light/dark theme switching via CSS colour tokens, plus optional `%!tikz scale=1.2 | packages=forest | libraries=arrows.meta | twopass` directives.
+
+---
 
 ## Usage
 
-Wrap your diagram in a ```` ```tikz ```` fenced code block and include `\begin{document} ... \end{document}`:
+Both concise blocks (without `\begin{document}`) and full standalone documents are supported inside ```` ```tikz ```` code fences:
 
 ````latex
 ```tikz
-\begin{document}
-  \begin{tikzpicture}[>=stealth, node distance=2.6cm]
-    \node[draw, rounded corners, minimum height=0.8cm] (a) {输入信号 $x(t)$};
-    \node[draw, rounded corners, right of=a, minimum height=0.8cm] (b) {低通滤波器};
-    \node[draw, rounded corners, right of=b, minimum height=0.8cm] (c) {输出响应 $y(t)$};
-    \draw[->] (a) -- (b);
-    \draw[->] (b) -- (c);
-  \end{tikzpicture}
-\end{document}
+\begin{tikzpicture}[>=stealth, node distance=3.2cm]
+  \node[draw, rounded corners, minimum height=0.8cm] (输入) {输入信号 $x(t)$};
+  \node[draw, rounded corners, right of=输入, text width=2.4cm, align=center] (滤波) {低通滤波器（自动换行）};
+  \node[draw, rounded corners, right of=滤波, minimum height=0.8cm] (输出) {输出响应 $y(t)$};
+  \draw[->] (输入) -- (滤波);
+  \draw[->] (滤波) -- (输出);
+\end{tikzpicture}
 ```
 ````
 
-### More Examples
+### Circuits, Plots & Syntax Trees (`circuitikz`, `pgfplots`, `forest`, `siunitx`)
 
 <img width="300" align="right" src="./imgs/img1.png">
 
 ````latex
 ```tikz
-\begin{document}
-  \begin{tikzpicture}[domain=0:4]
-    \draw[very thin,color=gray] (-0.1,-1.1) grid (3.9,3.9);
-    \draw[->] (-0.2,0) -- (4.2,0) node[right] {$x$};
-    \draw[->] (0,-1.2) -- (0,4.2) node[above] {$f(x)$};
-    \draw[color=red]    plot (\x,\x)             node[right] {$f(x) =x$};
-    \draw[color=blue]   plot (\x,{sin(\x r)})    node[right] {$f(x) = \sin x$};
-    \draw[color=orange] plot (\x,{0.05*exp(\x)}) node[right] {$f(x) = \frac{1}{20} \mathrm e^x$};
-  \end{tikzpicture}
-\end{document}
+\begin{tikzpicture}[domain=0:4]
+  \draw[very thin,color=gray] (-0.1,-1.1) grid (3.9,3.9);
+  \draw[->] (-0.2,0) -- (4.2,0) node[right] {$x$};
+  \draw[->] (0,-1.2) -- (0,4.2) node[above] {$f(x)$};
+  \draw[color=red]    plot (\x,\x)             node[right] {$f(x) =x$};
+  \draw[color=blue]   plot (\x,{sin(\x r)})    node[right] {$f(x) = \sin x$};
+  \draw[color=orange] plot (\x,{0.05*exp(\x)}) node[right] {$f(x) = \frac{1}{20} \mathrm e^x$};
+\end{tikzpicture}
 ```
 ````
 
@@ -81,6 +77,8 @@ to[R=$R_2$, i>_=$i_2$]
 ```
 ````
 
+---
+
 ## Building from Source
 
 ```bash
@@ -88,10 +86,11 @@ npm install
 npm run build
 ```
 
-Copy `dist/main.js`, `dist/manifest.json`, and `dist/styles.css` into `<YourVault>/.obsidian/plugins/tikzjax-cjk/`.
+Copy `dist/main.js`, `dist/manifest.json`, and `dist/styles.css` into `<YourVault>/.obsidian/plugins/tikzjax/`.
 
 ## Acknowledgements & License
 
-- [TikZJax](https://github.com/kisonecat/tikzjax) by [@kisonecat](https://github.com/kisonecat) & [@drgrice1's fork](https://github.com/drgrice1/tikzjax/tree/ww-modifications)
+- [TikZJax](https://github.com/kisonecat/tikzjax) by [@kisonecat](https://github.com/kisonecat) & [@drgrice1](https://github.com/drgrice1/tikzjax)
+- [tikzjax-next](https://github.com/JackVinati/tikzjax-next) by [@JackVinati](https://github.com/JackVinati) (v2 WebAssembly e-TeX engine, preamble snapshots, Unicode bridge, WOFF2 fonts & SVG pipeline)
 - [obsidian-tikzjax](https://github.com/artisticat1/obsidian-tikzjax) by [@artisticat1](https://github.com/artisticat1)
-- Licensed under the [MIT License](./LICENSE).
+- Licensed under [GPL-3.0-or-later](./LICENSE) (see [NOTICE](./NOTICE) for third-party package and font attributions).

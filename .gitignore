@@ -1,5 +1,7 @@
 node_modules/
 dist/
+.cache/
+*.tsbuildinfo
 *.map
 .vscode/
 .idea/
@@ -11,5 +13,6 @@ Thumbs.db
 main.js
 styles.css
 data.json
-tikzjax-cjk/
+tikzjax/
+obsidian-tikzjax/
 *.zip

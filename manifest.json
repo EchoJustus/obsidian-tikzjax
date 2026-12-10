@@ -1,9 +1,9 @@
 {
-	"id": "tikzjax-cjk",
-	"name": "TikZJax CJK",
-	"version": "1.0.0",
-	"minAppVersion": "0.15.0",
-	"description": "Render LaTeX and TikZ diagrams with out-of-the-box CJK (Chinese/Japanese/Korean) support and HD PNG export.",
+	"id": "tikzjax",
+	"name": "TikZJax",
+	"version": "2.0.0",
+	"minAppVersion": "1.7.2",
+	"description": "Render LaTeX and TikZ diagrams locally with native CJK compatibility, 44 TeX packages, preamble snapshots, and 3x HD PNG export.",
 	"author": "EchoJustus",
 	"authorUrl": "https://github.com/EchoJustus",
 	"isDesktopOnly": false
