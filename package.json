@@ -1,0 +1,25 @@
+{
+  "name": "obsidian-tikzjax-cjk",
+  "version": "1.0.0",
+  "description": "Render LaTeX and TikZ diagrams in Obsidian with out-of-the-box CJK support and HD PNG export",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs production"
+  },
+  "author": "EchoJustus",
+  "license": "MIT",
+  "dependencies": {
+    "localforage": "^1.10.0"
+  },
+  "devDependencies": {
+    "builtin-modules": "^4.0.0",
+    "esbuild": "^0.24.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.6.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EchoJustus/obsidian-tikzjax-cjk.git"
+  }
+}

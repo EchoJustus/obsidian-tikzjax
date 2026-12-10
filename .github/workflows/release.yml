@@ -1,0 +1,42 @@
+name: Release Obsidian Plugin
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+env:
+  PLUGIN_ID: tikzjax-cjk
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install and build
+        env:
+          RELEASE_ROOT: "1"
+        run: |
+          npm install
+          npm run build
+          mkdir -p ${{ env.PLUGIN_ID }}
+          cp dist/main.js dist/manifest.json dist/styles.css ${{ env.PLUGIN_ID }}/
+          zip -r ${{ env.PLUGIN_ID }}.zip ${{ env.PLUGIN_ID }}
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/main.js
+            dist/manifest.json
+            dist/styles.css
+            ${{ env.PLUGIN_ID }}.zip

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.map
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Obsidian release root artifacts
+main.js
+styles.css
+data.json
+tikzjax-cjk/
+*.zip
