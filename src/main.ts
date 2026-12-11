@@ -95,6 +95,8 @@ export default class TikzjaxPlugin extends Plugin {
 			void renderTikzBlock(el, source, {
 				invertColorsInDarkMode: this.settings.invertColorsInDarkMode,
 				darkModeBgCss: "var(--background-primary)",
+				cjkFontFamily: this.settings.nonWesternFontPreset,
+				cjkFontCustom: this.settings.nonWesternFontCustom,
 				enableCopyButton: true,
 				copyButtonOptions: {
 					tooltip: "复制为 PNG 图片 / Copy as PNG",

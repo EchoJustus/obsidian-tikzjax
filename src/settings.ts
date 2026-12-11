@@ -1,13 +1,21 @@
 import { App, Notice, PluginSettingTab, Setting } from "obsidian";
-import { clearCachedTikzSvgs, restartTikzEngine } from "@tikzjax/core";
+import {
+	clearCachedTikzSvgs,
+	type NonWesternFontPreset,
+	restartTikzEngine,
+} from "@tikzjax/core";
 import type TikzjaxPlugin from "./main";
 
 export interface TikzjaxPluginSettings {
 	invertColorsInDarkMode: boolean;
+	nonWesternFontPreset: NonWesternFontPreset;
+	nonWesternFontCustom: string;
 }
 
 export const DEFAULT_SETTINGS: TikzjaxPluginSettings = {
 	invertColorsInDarkMode: true,
+	nonWesternFontPreset: "serif",
+	nonWesternFontCustom: "",
 };
 
 export class TikzjaxSettingTab extends PluginSettingTab {
@@ -32,6 +40,40 @@ export class TikzjaxSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.invertColorsInDarkMode)
 					.onChange(async (value) => {
 						this.plugin.settings.invertColorsInDarkMode = value;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Default non-Western (CJK) font")
+			.setDesc(
+				"Font style for Chinese / Japanese / Korean / Unicode labels in TikZ diagrams, applied uniformly to both rendered SVGs and exported 3x HD PNGs."
+			)
+			.addDropdown((dropdown) =>
+				dropdown
+					.addOption("serif", "Serif / 宋体·明体 (LaTeX Academic Default)")
+					.addOption("sans", "Sans-serif / 黑体·苹方·雅黑")
+					.addOption("kai", "Kaiti / 楷体·霞鹜文楷")
+					.addOption("inherit", "Follow Obsidian Note Font")
+					.setValue(this.plugin.settings.nonWesternFontPreset || "serif")
+					.onChange(async (value) => {
+						this.plugin.settings.nonWesternFontPreset =
+							value as NonWesternFontPreset;
+						await this.plugin.saveSettings();
+					})
+			);
+
+		new Setting(containerEl)
+			.setName("Custom non-Western font-family (optional)")
+			.setDesc(
+				'When non-empty, overrides the preset dropdown above (e.g. "LXGW WenKai", "Source Han Serif SC", serif).'
+			)
+			.addText((text) =>
+				text
+					.setPlaceholder('"LXGW WenKai", "SimSun", serif')
+					.setValue(this.plugin.settings.nonWesternFontCustom || "")
+					.onChange(async (value) => {
+						this.plugin.settings.nonWesternFontCustom = value.trim();
 						await this.plugin.saveSettings();
 					})
 			);
